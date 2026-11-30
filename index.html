@@ -140,7 +140,7 @@
           <!-- Cabeçalho Institucional -->
           <header class="flex flex-col items-center text-center mb-8">
             <div class="w-full max-w-2xl px-4 py-2 mb-4 flex justify-center">
-              <img src="LOGO%20SECDETER.png" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/img/cabecalho_selecao.png';}" alt="Logotipo Oficial SDETR - Prefeitura de Iguaba Grande" class="max-h-16 md:max-h-20 w-auto object-contain drop-shadow-sm">
+              <img src="LOGO%20SECDETER.png" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='assets/img/cabecalho_selecao.png';}else{this.style.display='none';}" alt="Logotipo Oficial SDETR - Prefeitura de Iguaba Grande" class="max-h-16 md:max-h-20 w-auto object-contain drop-shadow-sm">
             </div>
 
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-high/70 border border-slate-200 shadow-sm mb-4">
@@ -765,8 +765,18 @@
 
   <!-- Script Lógico Completo -->
   <script>
-    // Instância centralizada do Projeto 3 (Certificados) definida em assets/js/supabase-client.js
-    const supa = window.kitsuneCertificadosClient || null;
+    // Inicialização híbrida do Projeto 3 (Certificados):
+    // 1) Usa a instância centralizada (assets/js/supabase-client.js) quando hospedado no kitsune-sistema
+    // 2) Fallback autossuficiente quando publicado isoladamente (ex.: GitHub Pages público)
+    const CERTIFICADOS_FALLBACK_URL = 'https://sofwbdgceqzginvzmnov.supabase.co';
+    const CERTIFICADOS_FALLBACK_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvZndiZGdjZXF6Z2ludnptbm92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDUxNzgsImV4cCI6MjExMTYyMTE3OH0.d5xj2_On1Uo-KJTmTWbCym05732hwBvsGRG3muoou7Q';
+    const supa = window.kitsuneCertificadosClient || (
+      window.supabase && typeof window.supabase.createClient === 'function'
+        ? window.supabase.createClient(CERTIFICADOS_FALLBACK_URL, CERTIFICADOS_FALLBACK_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          })
+        : null
+    );
 
     let html5QrScanner = null;
     let isValidating = false;
